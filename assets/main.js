@@ -13,11 +13,16 @@ if(!rm){ // transição suave entre páginas
 }
 // filtro de projetos
 const fb=q('.flt button');fb.forEach(b=>b.addEventListener('click',()=>{fb.forEach(x=>x.setAttribute('aria-pressed',x===b));let n=0;q('.pc').forEach(c=>{const s=b.dataset.f==='todos'||c.dataset.kind===b.dataset.f;c.hidden=!s;n+=s});q('.empty')[0].hidden=n>0}));
-// formulário (Netlify Forms via fetch, com fallback)
+// formulário: guarda o contato (Netlify Forms) e abre o WhatsApp com a mensagem pronta
 const f=q('.fm')[0];if(f){const p=new URLSearchParams(location.search).get('servico');if(p&&f.servico.querySelector(`[value="${p}"]`))f.servico.value=p;
- f.addEventListener('submit',async e=>{e.preventDefault();const st=q('.st',f)[0],btn=q('button',f)[0];btn.disabled=true;st.className='st sm';st.textContent='Enviando…';
-  try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()});if(!r.ok)throw 0;location.href='/obrigado/'}
-  catch{st.className='st sm err';st.textContent='Não foi possível enviar agora. Tente novamente ou use outro canal de contato.';btn.disabled=false}})}
+ const st=q('.st',f)[0],btn=q('button[type=submit]',f)[0];
+ addEventListener('pageshow',()=>{btn.disabled=false;st.textContent=''});
+ f.addEventListener('submit',async e=>{e.preventDefault();if(!f.checkValidity()){f.reportValidity();return}
+  btn.disabled=true;st.className='st sm';const wa=f.dataset.wa;st.textContent=wa?'Abrindo o WhatsApp…':'Enviando…';
+  const nome=f.nome.value.trim(),emp=f.empresa.value.trim(),sv=f.servico.options[f.servico.selectedIndex].text,msg=f.mensagem.value.trim();
+  const texto='Olá, Lucentia Studio! Sou '+nome+(emp?', da '+emp:'')+'.\n'+(f.servico.value==='outro'?'Gostaria de conversar sobre o meu negócio.':'Tenho interesse em: '+sv+'.')+'\n\n'+msg;
+  try{await Promise.race([fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()}),new Promise((_,r)=>setTimeout(r,3500))])}catch(_){}
+  location.href=wa?'https://wa.me/'+wa+'?text='+encodeURIComponent(texto):'/obrigado/'})}
 })();
 
 // Seção "Ser encontrado...": destaca cada linha do título conforme o passo correspondente passa pelo centro da tela
