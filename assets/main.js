@@ -19,3 +19,12 @@ const f=q('.fm')[0];if(f){const p=new URLSearchParams(location.search).get('serv
   try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()});if(!r.ok)throw 0;location.href='/obrigado/'}
   catch{st.className='st sm err';st.textContent='Não foi possível enviar agora. Tente novamente ou use outro canal de contato.';btn.disabled=false}})}
 })();
+
+// Seção "Ser encontrado...": destaca cada linha do título conforme o passo correspondente passa pelo centro da tela
+(()=>{const lns=[...document.querySelectorAll('#seq .ln')],lis=[...document.querySelectorAll('#how li')],sec=document.getElementById('apresentacao');
+if(!lns.length||!lis.length||!sec)return;const wide=matchMedia('(min-width:901px)');let cur=-2;
+function set(i){if(i===cur)return;cur=i;lns.forEach((l,k)=>l.classList.toggle('on',k<=i));lis.forEach((l,k)=>l.classList.toggle('on',k<=i))}
+function update(){if(!wide.matches){set(99);return}
+ if(sec.getBoundingClientRect().top>innerHeight*.8){set(-1);return}
+ const mid=innerHeight*.5;let best=0,bd=1e9;lis.forEach((l,k)=>{const r=l.getBoundingClientRect(),d=Math.abs((r.top+r.bottom)/2-mid);if(d<bd){bd=d;best=k}});set(best)}
+let tk=false;addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(()=>{tk=false;update()})}},{passive:true});addEventListener('resize',update);update();})();
